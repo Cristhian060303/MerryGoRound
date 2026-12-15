@@ -1,0 +1,19 @@
+AUDIO DE LA CAJA MUSICAL
+========================
+
+merry-go-round.wav es la grabación real de la caja, ya ajustada:
+  - Se recortó UN ciclo completo de la melodía (13,48 s), empezando en la
+    primera nota de la frase, justo después de la pausa larga.
+  - El final se une con el principio mediante un fundido alineado a la forma
+    de onda (correlación 0,97): el bucle no tiene corte ni clic.
+  - Se quitó el ruido grave de la habitación (filtro paso alto a 330 Hz;
+    la nota más grave de la caja está en ~520 Hz) y se normalizó a -1 dBFS.
+  - Está en WAV para que el bucle sea exacto a la muestra (el MP3 añade
+    silencios al principio y al final).
+
+La página lo detecta sola. Si quieres probar otro audio:
+  Ajustes -> "Cargar audio..." (o arrastra el archivo a la ventana).
+  O reemplaza este archivo (merry-go-round.wav / .mp3 / .m4a / .ogg).
+
+Nota: la canción tiene derechos de autor (BIGHIT MUSIC / HYBE).
+Úsalo solo para tu uso personal; no lo subas a un sitio público sin permiso.

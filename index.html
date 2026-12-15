@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Merry Go Round · Snow Globe Music Box — Simulación 3D</title>
+  <meta name="description" content="Simulación 3D interactiva de la Snow Globe Music Box 'Merry Go Round': nieve, caja musical con cuerda y carrusel plateado.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="lienzo" aria-label="Escena 3D del globo de nieve"></div>
+
+    <header class="titulo">
+      <h1>Merry Go Round</h1>
+      <p>Snow Globe Music Box · simulación 3D</p>
+    </header>
+
+    <div id="ayuda" class="ayuda">
+      <span><b>Arrastra el globo</b> para agitarlo</span>
+      <span><b>Arrastra el fondo</b> para girar la vista</span>
+      <span><b>Gira la llave</b> en sentido horario para dar cuerda</span>
+    </div>
+
+    <div id="zoom" class="zoom" role="group" aria-label="Zoom">
+      <button id="btnAcercar" type="button" title="Acercar (tecla +)" aria-label="Acercar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      <button id="btnAlejar" type="button" title="Alejar (tecla −)" aria-label="Alejar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+      </button>
+    </div>
+
+    <div id="estado" class="estado" aria-live="polite">
+      <span class="nota">♪</span><span id="estadoTexto">Dale cuerda para escuchar la melodía</span>
+    </div>
+
+    <nav id="controles" class="controles">
+      <div id="llave" class="llave" role="slider" tabindex="0" aria-label="Llave de cuerda: gira en sentido horario" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="gPlata" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fdfdfe"/>
+              <stop offset=".45" stop-color="#c3c7ce"/>
+              <stop offset=".7" stop-color="#eef0f3"/>
+              <stop offset="1" stop-color="#9aa0a8"/>
+            </linearGradient>
+          </defs>
+          <circle class="pista" cx="60" cy="60" r="54"/>
+          <circle id="anillo" class="anillo" cx="60" cy="60" r="54" transform="rotate(-90 60 60)"/>
+          <circle class="placa" cx="60" cy="60" r="44"/>
+          <g id="mariposa">
+            <ellipse cx="60" cy="60" rx="33" ry="12.5" fill="url(#gPlata)" stroke="#7d828a" stroke-width="1"/>
+            <g class="estrias">
+              <line x1="36" y1="55" x2="36" y2="65"/><line x1="40" y1="53" x2="40" y2="67"/>
+              <line x1="44" y1="52.5" x2="44" y2="67.5"/><line x1="76" y1="52.5" x2="76" y2="67.5"/>
+              <line x1="80" y1="53" x2="80" y2="67"/><line x1="84" y1="55" x2="84" y2="65"/>
+            </g>
+            <circle cx="60" cy="60" r="6" fill="#d9dce1" stroke="#7d828a" stroke-width="1"/>
+          </g>
+          <path class="flecha" d="M92 30 A44 44 0 0 1 104 60" />
+          <path class="flecha-punta" d="M100 56 L104 62 L108 55 Z" />
+        </svg>
+        <span class="etiqueta">Dar cuerda</span>
+      </div>
+
+      <div class="botones">
+        <button id="btnAgitar" type="button" title="Agitar el globo (barra espaciadora)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.9 6.5l14.2 11M4.9 17.5l14.2-11" /></svg>
+          <span>Agitar</span>
+        </button>
+        <button id="btnVoltear" type="button" title="Voltear para ver la llave de la base (tecla V)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" /></svg>
+          <span>Ver la llave</span>
+        </button>
+        <button id="btnSonido" type="button" title="Silenciar / activar sonido (tecla M)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path id="ondas" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>
+          <span>Sonido</span>
+        </button>
+        <button id="btnAjustes" type="button" title="Ajustes" aria-expanded="false" aria-controls="panelAjustes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
+          <span>Ajustes</span>
+        </button>
+      </div>
+    </nav>
+
+    <section id="panelAjustes" class="panel" hidden>
+      <h2>Ajustes</h2>
+
+      <fieldset>
+        <legend>Melodía</legend>
+        <label class="opcion"><input type="radio" name="modo" value="sintetizada" checked> Caja musical sintetizada</label>
+        <label class="opcion"><input type="radio" name="modo" value="archivo" id="modoArchivo" disabled> Audio original (archivo)</label>
+        <p id="infoAudio" class="info">Ningún archivo de audio cargado.</p>
+        <div class="fila">
+          <label class="boton-archivo">
+            <input id="inputAudio" type="file" accept="audio/*">
+            Cargar audio…
+          </label>
+          <button id="btnQuitarAudio" type="button" class="secundario" hidden>Quitar</button>
+        </div>
+        <p class="info pequena">Graba tu caja musical con el móvil (o usa un audio que tengas) y cárgalo aquí, o arrástralo a la ventana. Se guarda en este navegador.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sonido</legend>
+        <label class="deslizador">Volumen <input id="volumen" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Escena</legend>
+        <label class="opcion"><input type="checkbox" id="optGirar"> El carrusel gira con la música</label>
+        <label class="opcion"><input type="checkbox" id="optNieveExterior" checked> Nieve en el fondo</label>
+        <label class="opcion"><input type="checkbox" id="optBrillo" checked> Destellos (bloom)</label>
+      </fieldset>
+
+      <button id="btnCerrarAjustes" type="button" class="secundario ancho">Cerrar</button>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="soltar" class="soltar" hidden><div>Suelta el archivo de audio aquí</div></div>
+
+    <div id="cargando" class="cargando">
+      <div class="copo">❄</div>
+      <p>Preparando el globo de nieve…</p>
+    </div>
+
+    <div id="avisoArchivo" class="aviso" hidden>
+      <div>
+        <h2>Abre la simulación con el servidor local</h2>
+        <p>Los navegadores bloquean los módulos JavaScript cuando la página se abre directamente como archivo.</p>
+        <p>Haz doble clic en <b>iniciar.bat</b> (en la misma carpeta) y se abrirá en <code>http://localhost:8080</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('avisoArchivo').hidden = false;
+      document.getElementById('cargando').hidden = true;
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
